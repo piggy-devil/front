@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { APIError } from "better-auth/api";
 
 const loginSchema = z.object({
   email: z.email(),
@@ -30,7 +31,7 @@ export async function signInEmailAction(data: LoginInput) {
 
     return { error: null };
   } catch (err) {
-    if (err instanceof Error) {
+    if (err instanceof APIError) {
       return { error: "Oops! Something went wrong. Please try loggin again." };
     }
 
