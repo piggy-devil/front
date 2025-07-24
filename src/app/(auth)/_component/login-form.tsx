@@ -11,23 +11,27 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+import Link from "next/link";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn, useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useSession } from "@/lib/auth-client";
+import { useEffect, useTransition } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signInEmailAction } from "@/actions/sign-in.action";
 
-const formSchema = z.object({
+const loginSchema = z.object({
   email: z.email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-type LoginFormValues = z.infer<typeof formSchema>;
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
   const router = useRouter();
+
+  const [isPending, startTransition] = useTransition();
 
   const { data: session } = useSession();
 
@@ -38,35 +42,26 @@ export const LoginForm = () => {
   }, [session?.user?.id, router]);
 
   const form = useForm<LoginFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
-    const { email, password } = data;
+  const onSubmit = (data: LoginFormValues) => {
+    startTransition(async () => {
+      const { email, password } = data;
 
-    await signIn.email(
-      {
-        email,
-        password,
-      },
-      {
-        onRequest: () => {
-          //show loading
-        },
-        onSuccess: async (ctx) => {
-          if (ctx.data.user) {
-            router.push("/profile");
-          }
-        },
-        onError: (ctx) => {
-          toast.error(ctx.error.message);
-        },
+      const { error } = await signInEmailAction({ email, password });
+
+      if (error) {
+        toast.error(error);
+      } else {
+        toast.success("Login successful. Good to have you back.");
+        router.push("/profile");
       }
-    );
+    });
   };
 
   return (
@@ -112,9 +107,15 @@ export const LoginForm = () => {
         />
 
         {/* Submit Button */}
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={isPending}>
           Login
         </Button>
+        <p className="text-muted-foreground text-sm">
+          Don&apos;t have an account?{" "}
+          <Link href="/auth/register" className="hover:text-foreground">
+            Register
+          </Link>
+        </p>
       </form>
     </Form>
   );

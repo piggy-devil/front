@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { SignOutButton } from "../_component/sign-out-button";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { ReturnButton } from "../_component/return-button";
 
 const ProfilePage = async () => {
   const session = await auth.api.getSession({
@@ -25,6 +26,8 @@ const ProfilePage = async () => {
   return (
     <div className="px-8 py-16 container mx-auto max-w-screen-lg space-y-8">
       <div className="space-y-4">
+        <ReturnButton href="/" label="Home" />
+
         <h1 className="text-3xl font-bold">Profile</h1>
       </div>
 

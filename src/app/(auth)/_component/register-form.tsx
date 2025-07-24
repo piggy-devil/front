@@ -11,11 +11,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+import Link from "next/link";
 import { z } from "zod";
+import { toast } from "sonner";
+import { useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signUp } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signUpEmailAction } from "@/actions/sign-up.action";
 
 const formSchema = z
   .object({
@@ -33,6 +36,7 @@ type RegisterFormValues = z.infer<typeof formSchema>;
 
 export const RegisterForm = () => {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(formSchema),
@@ -44,28 +48,19 @@ export const RegisterForm = () => {
     },
   });
 
-  const onSubmit = async (data: RegisterFormValues) => {
-    const { username: name, email, password } = data;
+  const onSubmit = (data: RegisterFormValues) => {
+    startTransition(async () => {
+      const { username: name, email, password } = data;
 
-    await signUp.email(
-      {
-        name,
-        email,
-        password,
-      },
-      {
-        onRequest: () => {
-          //show loading
-        },
-        onSuccess: () => {
-          router.push("/auth/login");
-        },
-        onError: (ctx) => {
-          // display the error message
-          alert(ctx.error.message);
-        },
+      const { error } = await signUpEmailAction({ name, email, password });
+
+      if (error) {
+        toast.error(error);
+      } else {
+        toast.success("Registration complete. You're all set.");
+        router.push("/auth/login");
       }
-    );
+    });
   };
 
   return (
@@ -140,9 +135,15 @@ export const RegisterForm = () => {
           )}
         />
         {/* Submit Button */}
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={isPending}>
           Register
         </Button>
+        <p className="text-muted-foreground text-sm">
+          Already have an account?{" "}
+          <Link href="/auth/login" className="hover:text-foreground">
+            Login
+          </Link>
+        </p>
       </form>
     </Form>
   );
