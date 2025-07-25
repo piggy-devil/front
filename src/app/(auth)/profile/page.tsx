@@ -1,18 +1,31 @@
+import Link from "next/link";
+import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { SignOutButton } from "../_component/sign-out-button";
 import { redirect } from "next/navigation";
-import prisma from "@/lib/prisma";
+import { Button } from "@/components/ui/button";
 import { ReturnButton } from "../_component/return-button";
+import { SignOutButton } from "../_component/sign-out-button";
 
 const ProfilePage = async () => {
+  const headersList = await headers();
+
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: headersList,
   });
 
   if (!session) {
     redirect("/auth/login");
   }
+
+  const FULL_POST_ACCESS = await auth.api.userHasPermission({
+    headers: headersList,
+    body: {
+      permissions: {
+        posts: ["update", "delete"],
+      },
+    },
+  });
 
   const user = await prisma.user.findUnique({
     where: { id: session?.user?.id },
@@ -29,9 +42,26 @@ const ProfilePage = async () => {
         <ReturnButton href="/" label="Home" />
 
         <h1 className="text-3xl font-bold">Profile</h1>
+
+        <div className="flex items-center gap-2">
+          {session.user.role === "ADMIN" && (
+            <Button size="sm" asChild>
+              <Link href="/dashboard">Admin Dashboard</Link>
+            </Button>
+          )}
+
+          <SignOutButton />
+        </div>
       </div>
 
-      <SignOutButton />
+      <h2 className="text-2xl font-bold">Permissions</h2>
+
+      <div className="space-x-4">
+        <Button size="sm">MANAGE OWN POSTS</Button>
+        <Button size="sm" disabled={!FULL_POST_ACCESS.success}>
+          MANAGE ALL POSTS
+        </Button>
+      </div>
 
       <pre className="text-sm overflow-clip">
         {JSON.stringify(session, null, 2)}

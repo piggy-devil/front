@@ -8,6 +8,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  USER
+  SUPER
+  ADMIN
+}
+
 model Post {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now())
@@ -32,6 +38,11 @@ model User {
   emailVerified Boolean
   image         String?
 
+  role       UserRole  @default(USER)
+  banned     Boolean?
+  banReason  String?
+  banExpires DateTime?
+
   employeeId String?
 
   sessions Session[]
@@ -50,6 +61,8 @@ model Session {
   token     String   @unique
   ipAddress String?
   userAgent String?
+
+  impersonatedBy String?
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
