@@ -9,6 +9,7 @@ import { normalizeName, VALID_DOMAINS } from "./utils";
 import { admin } from "better-auth/plugins";
 import { UserRole } from "@/generated/prisma";
 import { ac, roles } from "@/lib/permissions";
+import { sendEmailAction } from "@/actions/send-email.action";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -20,6 +21,25 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+  emailVerification: {
+    sendOnSignUp: true,
+    expiresIn: 60 * 60,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/auth/verify");
+
+      await sendEmailAction({
+        to: user.email,
+        subject: "Verify your email address",
+        meta: {
+          description:
+            "Please verify your email address to complete the registration process.",
+          link: String(link),
+        },
+      });
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
@@ -28,6 +48,7 @@ export const auth = betterAuth({
       hash: hashPassword,
       verify: verifyPassword,
     },
+    requireEmailVerification: true,
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {

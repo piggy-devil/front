@@ -59,7 +59,7 @@ export const RegisterForm = () => {
         toast.error(error);
       } else {
         toast.success("Registration complete. You're all set.");
-        router.push("/auth/login");
+        router.push("/auth/register/success");
       }
     });
   };
