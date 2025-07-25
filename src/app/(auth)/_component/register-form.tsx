@@ -19,6 +19,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpEmailAction } from "@/actions/sign-up.action";
+import { SignInOauthButton } from "@/components/sign-in-oauth-button";
 
 const formSchema = z
   .object({
@@ -138,12 +139,18 @@ export const RegisterForm = () => {
         <Button type="submit" className="w-full" disabled={isPending}>
           Register
         </Button>
-        <p className="text-muted-foreground text-sm">
+
+        <div className="text-muted-foreground text-sm flex justify-center">
           Already have an account?{" "}
-          <Link href="/auth/login" className="hover:text-foreground">
+          <Link href="/auth/login" className="hover:text-foreground ml-2">
             Login
           </Link>
-        </p>
+        </div>
+
+        <div className="flex flex-col space-y-2">
+          <SignInOauthButton provider="google" />
+          <SignInOauthButton provider="github" />
+        </div>
       </form>
     </Form>
   );

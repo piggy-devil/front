@@ -20,6 +20,7 @@ import { useSession } from "@/lib/auth-client";
 import { useEffect, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInEmailAction } from "@/actions/sign-in.action";
+import { SignInOauthButton } from "@/components/sign-in-oauth-button";
 
 const loginSchema = z.object({
   email: z.email("Invalid email address"),
@@ -110,12 +111,18 @@ export const LoginForm = () => {
         <Button type="submit" className="w-full" disabled={isPending}>
           Login
         </Button>
-        <p className="text-muted-foreground text-sm">
+
+        <div className="text-muted-foreground text-sm flex justify-center">
           Don&apos;t have an account?{" "}
-          <Link href="/auth/register" className="hover:text-foreground">
+          <Link href="/auth/register" className="hover:text-foreground ml-2">
             Register
           </Link>
-        </p>
+        </div>
+
+        <div className="flex flex-col space-y-2">
+          <SignInOauthButton provider="google" />
+          <SignInOauthButton provider="github" />
+        </div>
       </form>
     </Form>
   );
