@@ -94,7 +94,18 @@ export const LoginForm = () => {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <div className="flex justify-between items-center">
+                <FormLabel>Password</FormLabel>
+                <div className="flex justify-end">
+                  <Link
+                    tabIndex={-1}
+                    href="/auth/forgot-password"
+                    className="text-sm italic text-muted-foreground hover:text-foreground"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+              </div>
               <FormControl>
                 <Input
                   placeholder="Enter password"
