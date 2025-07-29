@@ -73,7 +73,7 @@ export default function MarketingPage() {
                 <Link href="/settings">Settings</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/chat">Prompt Chat</Link>
+                <Link href="/prompt-chat">Prompt Chat</Link>
               </Button>
               <UserButton />
             </Authorized>
