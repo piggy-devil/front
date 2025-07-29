@@ -16,7 +16,10 @@ import { Toaster } from "sonner";
 import Logo from "@/components/mwa-logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-// import GetStarted from "@/components/auth/get-started";
+import { Authorized } from "@/components/auth/authorized";
+import { UserButton } from "@/components/auth/user-button";
+import { Unauthorized } from "@/components/auth/unauthorized";
+import { GetStartedButton } from "@/components/get-started-button";
 
 const features = [
   {
@@ -62,16 +65,21 @@ export default function MarketingPage() {
             <Logo>Prompt พร้อม</Logo>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/docs">Documentation</Link>
-            </Button>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/settings">Settings</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/chat">Open Chat</Link>
-            </Button>
-            {/* <GetStarted>GetStart</GetStarted>*/}
+            <Authorized>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/docs">Documentation</Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/settings">Settings</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/chat">Prompt Chat</Link>
+              </Button>
+              <UserButton />
+            </Authorized>
+            <Unauthorized>
+              <GetStartedButton />
+            </Unauthorized>
             <ThemeToggle />
           </div>
         </div>
@@ -101,18 +109,22 @@ export default function MarketingPage() {
               ด้วยความเข้าใจบริบทจากข้อมูลของคุณ
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Button size="lg" asChild>
-                <Link href="/rag/manage">
-                  <Upload className="mr-2 h-5 w-5" />
-                  Upload Documents
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/chat">
-                  <MessageSquare className="mr-2 h-5 w-5" />
-                  Try the Chatbot
-                </Link>
-              </Button>
+              <Authorized>
+                <Button size="lg" asChild>
+                  <Link href="/rag/manage">
+                    <Upload className="mr-2 h-5 w-5" />
+                    Upload Documents
+                  </Link>
+                </Button>
+              </Authorized>
+              <Unauthorized>
+                <Button size="lg" variant="outline" asChild>
+                  <Link href="/auth/login">
+                    <MessageSquare className="mr-2 h-5 w-5" />
+                    Try the Chatbot
+                  </Link>
+                </Button>
+              </Unauthorized>
             </div>
           </div>
         </section>

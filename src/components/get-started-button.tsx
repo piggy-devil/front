@@ -9,7 +9,7 @@ export const GetStartedButton = () => {
 
   if (isPending) {
     return (
-      <Button size="lg" className="opacity-50" asChild>
+      <Button size="sm" className="opacity-50" asChild>
         <span>Get Started</span>
       </Button>
     );
@@ -19,7 +19,7 @@ export const GetStartedButton = () => {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <Button size="lg" asChild>
+      <Button size="sm" asChild>
         <Link href={href}>Get Started</Link>
       </Button>
 
