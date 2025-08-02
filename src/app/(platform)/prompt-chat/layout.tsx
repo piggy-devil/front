@@ -1,18 +1,21 @@
-import { AppSidebar } from "@/components/app-sidebar";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { NavHeader } from "@/components/sidebar/nav-header";
+import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function ChatLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <main className="w-full h-screen flex flex-col">
-        <div className="flex items-center justify-between">
-          <SidebarTrigger className="m-2 hover:cursor-pointer" />
-          <ThemeToggle />
+    <div className="[--header-height:calc(--spacing(10))]">
+      <SidebarProvider className="flex flex-col">
+        <NavHeader />
+        <div className="flex flex-1 justify-center">
+          <AppSidebar />
+          <SidebarInset className="max-w-2xl">{children}</SidebarInset>
         </div>
-        {children}
-      </main>
-    </SidebarProvider>
+      </SidebarProvider>
+    </div>
   );
 }

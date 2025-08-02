@@ -13,7 +13,10 @@ export async function GET() {
   const userId = session?.user?.id;
 
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.redirect(
+      new URL("/auth/login", process.env.NEXT_PUBLIC_API_URL)
+    );
   }
 
   const chats = await prisma.chatSession.findMany({
