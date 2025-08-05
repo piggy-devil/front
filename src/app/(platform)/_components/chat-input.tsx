@@ -52,7 +52,12 @@ export const ChatInput = ({ selectedModel = "gemma3:4b" }: ChatInputProps) => {
 
       mutate(USER_CHATS_KEY);
 
-      router.push(`/prompt-chat/${data.id}`);
+      // router.push(`/prompt-chat/${data.id}?initial=true`);
+      router.push(
+        `/prompt-chat/${data.id}?initial=true&input=${encodeURIComponent(
+          inputValue
+        )}`
+      );
     });
   };
 

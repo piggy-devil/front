@@ -8,7 +8,8 @@ export type Message = {
   chatSessionId: string;
   content: string;
   createdAt: string;
-  role: "HUMAN" | "AI" | "SYSTEM";
+  role: "HUMAN" | "AI" | "SYSTEM" | "AI_TEMP" | "HUMAN_TEMP";
+  responseTime?: number;
 };
 
 interface ChatMessageProps {
@@ -56,7 +57,7 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
           {/* Content */}
           <div
             className={cn(
-              "text-sm dark:text-white whitespace-pre-wrap break-words leading-relaxed mt-1",
+              "relative text-sm dark:text-white whitespace-pre-wrap break-words leading-relaxed mt-1",
               isUser ? "" : "font-mono"
             )}
             style={{ overflowWrap: "anywhere" }}
@@ -79,6 +80,14 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
             >
               {message.content}
             </ReactMarkdown>
+            {message.role === "AI_TEMP" && (
+              <span className="animate-pulse">▍</span>
+            )}
+            {message.responseTime && (
+              <div className="absolute bottom-0 right-2 text-[10px] text-muted-foreground pr-1 pb-1 translate-3.5">
+                ⏱ {message.responseTime.toFixed(2)}s
+              </div>
+            )}
           </div>
         </div>
       </div>

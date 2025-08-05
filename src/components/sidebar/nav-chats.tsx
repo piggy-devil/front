@@ -1,13 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { Folder, Forward, MoreHorizontal, Trash2 } from "lucide-react";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -19,15 +16,33 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useUserChats } from "@/hooks/use-user-chats";
+import Link from "next/link";
+import { USER_CHATS_KEY, useUserChats } from "@/hooks/use-user-chats";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { mutate } from "swr";
+import { useRouter } from "next/navigation";
 
 export function NavChats() {
   const { isMobile } = useSidebar();
   const { chats } = useUserChats();
+  const router = useRouter();
 
   if (chats.length === 0) {
     return <></>;
   }
+
+  const handleChatDelete = async (chatId: string) => {
+    const confirmed = confirm("Are you sure you want to delete this chat?");
+    if (!confirmed) return;
+
+    await fetch(`/api/prompt-chat/${chatId}`, {
+      method: "DELETE",
+    });
+
+    mutate(USER_CHATS_KEY); // รีโหลดแชททั้งหมดหลังลบ
+
+    router.push("/prompt-chat");
+  };
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
@@ -38,36 +53,36 @@ export function NavChats() {
         {chats.map((chat: any) => (
           <SidebarMenuItem key={chat.id}>
             <SidebarMenuButton asChild>
-              <a href={`/prompt-chat/${chat.id}`}>
+              <Link href={`/prompt-chat/${chat.id}`}>
                 <span className="truncate max-w-[160px]">
                   {chat.title || "Untitled Chat"}
                 </span>
-              </a>
+              </Link>
             </SidebarMenuButton>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger
+                asChild
+                className="hover:cursor-pointer focus-visible:outline-none focus-visible:ring-0 ring-0"
+              >
                 <SidebarMenuAction showOnHover>
                   <MoreHorizontal />
                   <span className="sr-only">More</span>
                 </SidebarMenuAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-48 rounded-lg"
+                className="w-32 rounded-lg"
                 side={isMobile ? "bottom" : "right"}
                 align={isMobile ? "end" : "start"}
               >
-                <DropdownMenuItem>
-                  <Folder className="text-muted-foreground" />
-                  <span>View Project</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Forward className="text-muted-foreground" />
-                  <span>Share Project</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <Trash2 className="text-muted-foreground" />
-                  <span>Delete Project</span>
+                <DropdownMenuItem
+                  className="flex items-center justify-center gap-2 cursor-pointer"
+                  onClick={() => handleChatDelete(chat.id)}
+                >
+                  <Trash2
+                    className="w-4 h-4 text-muted-foreground"
+                    color="#fb2c36"
+                  />
+                  <span className="text-red-500">Delete</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

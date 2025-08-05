@@ -1,9 +1,15 @@
 "use client";
 
 import { mutate } from "swr";
-import { useParams } from "next/navigation";
+import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
 import { USER_CHATS_KEY } from "@/hooks/use-user-chats";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useState, useEffect, useRef, useTransition } from "react";
 
 import {
@@ -20,6 +26,7 @@ import {
   ChatMessage,
   Message,
 } from "@/app/(platform)/_components/chat-message";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export default function PromptChatIdPage() {
   const { chatId } = useParams();
@@ -34,9 +41,14 @@ export default function PromptChatIdPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // const [isProcessing, setIsProcessing] = useState(false);
+  const { user } = useCurrentUser();
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const hasRun = useRef(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -58,8 +70,101 @@ export default function PromptChatIdPage() {
       mutate(USER_CHATS_KEY);
 
       const newMessage = await res.json();
+      // const userMessageId = newMessage.id || "";
+
       setMessages((prev) => [...prev, newMessage]);
       setInputValue("");
+
+      const aiMessageId = uuidv4();
+
+      try {
+        const startTime = performance.now();
+
+        const res = await fetch(
+          "http://localhost:8000/api/llm/search-rag/chat",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: user?.id,
+              prompt: inputValue,
+              model,
+              stream: true,
+            }),
+          }
+        );
+
+        if (!res.ok || !res.body) {
+          throw new Error(`Streaming request failed: ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+
+        let done = false;
+        let aiContent = "";
+
+        const timeToCreate = new Date().toISOString();
+
+        while (!done) {
+          const { value, done: doneReading } = await reader.read();
+          done = doneReading;
+          const chunk = decoder.decode(value || new Uint8Array(), {
+            stream: true,
+          });
+          aiContent += chunk;
+
+          // ❗ แสดงผลระหว่าง AI กำลังตอบ
+          setMessages((prev) => [
+            ...prev.filter((m) => m.role !== "AI_TEMP"), // ลบอันเก่าออกก่อน
+            {
+              id: "ai-temp",
+              chatSessionId: chatId as string,
+              content: aiContent,
+              createdAt: timeToCreate,
+              role: "AI_TEMP", // แบบชั่วคราว
+            },
+          ]);
+        }
+
+        const endTime = performance.now();
+        const responseTime = (endTime - startTime) / 1000;
+
+        // 🔁 เมื่อ stream จบ ค่อยเปลี่ยน role ให้เป็น "AI" จริง ๆ
+        setMessages((prev) =>
+          prev
+            .filter((m) => m.role !== "AI_TEMP")
+            .concat({
+              id: aiMessageId,
+              chatSessionId: chatId as string,
+              content: aiContent.trim(),
+              createdAt: timeToCreate,
+              role: "AI",
+              responseTime: responseTime,
+            })
+        );
+
+        await fetch(`/api/prompt-chat/${chatId}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: aiContent.trim(),
+            role: "AI",
+          }),
+        });
+      } catch (error) {
+        console.error("Streaming error:", error);
+
+        const errorMessage: Message = {
+          id: uuidv4(),
+          chatSessionId: chatId as string,
+          role: "SYSTEM",
+          content: "Sorry, I encountered an error processing your request.",
+          createdAt: new Date().toISOString(),
+        };
+
+        setMessages((prev) => [...prev, errorMessage]);
+      }
     });
   };
 
@@ -69,6 +174,7 @@ export default function PromptChatIdPage() {
         method: "GET",
       });
       const data = await res.json();
+
       setMessages(data);
     };
 
@@ -92,16 +198,124 @@ export default function PromptChatIdPage() {
     scrollToBottom();
   }, [messages]);
 
+  useEffect(() => {
+    if (hasRun.current) return;
+
+    const initialPrompt = searchParams.get("initial");
+    const prompt = searchParams.get("input");
+
+    if (!chatId || initialPrompt !== "true" || !prompt || !user?.id) return;
+
+    hasRun.current = true; // ✅ ตั้งค่าว่ารันแล้ว ตั้งไว้ตรงนี้ก่อนจะ fetch
+
+    const aiMessageId = uuidv4();
+    const timeToCreate = new Date().toISOString();
+
+    startTransition(async () => {
+      try {
+        const startTime = performance.now();
+
+        const res = await fetch(
+          "http://localhost:8000/api/llm/search-rag/chat",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: user.id,
+              prompt,
+              model,
+              stream: true,
+            }),
+          }
+        );
+
+        if (!res.ok || !res.body) {
+          throw new Error(`Streaming request failed: ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+
+        let done = false;
+        let aiContent = "";
+
+        while (!done) {
+          const { value, done: doneReading } = await reader.read();
+          done = doneReading;
+          const chunk = decoder.decode(value || new Uint8Array(), {
+            stream: true,
+          });
+          aiContent += chunk;
+
+          setMessages((prev) => [
+            ...prev.filter((m) => m.role !== "AI_TEMP"),
+            {
+              id: "ai-temp",
+              chatSessionId: chatId as string,
+              content: aiContent,
+              createdAt: timeToCreate,
+              role: "AI_TEMP",
+            },
+          ]);
+        }
+
+        const endTime = performance.now();
+        const responseTime = (endTime - startTime) / 1000;
+
+        setMessages((prev) =>
+          prev
+            .filter((m) => m.role !== "AI_TEMP")
+            .concat({
+              id: aiMessageId,
+              chatSessionId: chatId as string,
+              content: aiContent.trim(),
+              createdAt: timeToCreate,
+              role: "AI",
+              responseTime,
+            })
+        );
+
+        await fetch(`/api/prompt-chat/${chatId}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: aiContent.trim(),
+            role: "AI",
+          }),
+        });
+
+        // ✅ ลบ query param `initial` และ `input` จาก URL
+        const newParams = new URLSearchParams(searchParams.toString());
+        newParams.delete("initial");
+        newParams.delete("input");
+
+        const newUrl =
+          newParams.toString().length > 0
+            ? `${pathname}?${newParams.toString()}`
+            : pathname;
+
+        router.replace(newUrl);
+      } catch (error) {
+        console.error("Streaming error:", error);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: uuidv4(),
+            chatSessionId: chatId as string,
+            role: "SYSTEM",
+            content: "Sorry, I encountered an error processing your request.",
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      }
+    });
+  }, [chatId, model, pathname, router, searchParams, user?.id]);
+
   return (
     <main className="flex flex-col h-full">
       <div className="flex flex-col p-0 overflow-y-auto pb-24 max-w-2xl">
         <div className="flex-grow space-y-2">
           {messages.map((message) => (
-            // <ChatMessage
-            //   key={message.id}
-            //   message={message}
-            //   isStreaming={message.id === streamingId} // จาก state
-            // />
             <ChatMessage key={message.id} message={message} />
           ))}
 
@@ -110,7 +324,7 @@ export default function PromptChatIdPage() {
           {pending && (
             <div className="flex items-center px-4 py-2">
               <div className="text-sm text-muted-foreground">
-                AI is thinking...
+                <span className="animate-pulse">AI is thinking...</span>
               </div>
             </div>
           )}
