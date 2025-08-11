@@ -17,26 +17,35 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { USER_CHATS_KEY, useUserChats } from "@/hooks/use-user-chats";
-import { MoreHorizontal, Trash2 } from "lucide-react";
 import { mutate } from "swr";
 import { useRouter } from "next/navigation";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { USER_CHATS_KEY, useUserChats } from "@/hooks/use-user-chats";
 
 export function NavChats() {
-  const { isMobile } = useSidebar();
-  const { chats } = useUserChats();
   const router = useRouter();
+  const { chats } = useUserChats();
+  const { isMobile } = useSidebar();
 
   if (chats.length === 0) {
     return <></>;
   }
 
-  const handleChatDelete = async (chatId: string) => {
+  const handleChatDelete = async (userId: string, chatId: string) => {
     const confirmed = confirm("Are you sure you want to delete this chat?");
     if (!confirmed) return;
 
     await fetch(`/api/prompt-chat/${chatId}`, {
       method: "DELETE",
+    });
+
+    await fetch("http://localhost:8000/api/chat/delete", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: userId,
+        chat_session_id: chatId,
+      }),
     });
 
     mutate(USER_CHATS_KEY); // รีโหลดแชททั้งหมดหลังลบ
@@ -75,8 +84,8 @@ export function NavChats() {
                 align={isMobile ? "end" : "start"}
               >
                 <DropdownMenuItem
-                  className="flex items-center justify-center gap-2 cursor-pointer"
-                  onClick={() => handleChatDelete(chat.id)}
+                  className="flex items-center justify-center gap-2 cursor-pointer data-[highlighted]:bg-red-500/10"
+                  onClick={() => handleChatDelete(chat.userId, chat.id)}
                 >
                   <Trash2
                     className="w-4 h-4 text-muted-foreground"

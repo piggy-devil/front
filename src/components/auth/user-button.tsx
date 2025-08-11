@@ -58,19 +58,19 @@ export function UserButton() {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <Link href="/profile">
-            <DropdownMenuItem>
+            <DropdownMenuItem className="hover:cursor-pointer">
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
           </Link>
           <Link href="/rag/manage">
-            <DropdownMenuItem>
+            <DropdownMenuItem className="hover:cursor-pointer" disabled>
               <Database className="mr-2 h-4 w-4" />
               <span>My Documents</span>
             </DropdownMenuItem>
           </Link>
           <Link href="/settings">
-            <DropdownMenuItem>
+            <DropdownMenuItem className="hover:cursor-pointer" disabled>
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>

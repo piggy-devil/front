@@ -17,7 +17,7 @@ export async function createChatSession() {
 
   const chat = await prisma.chatSession.create({
     data: {
-      title: "New Chat",
+      title: "เริ่มแชทใหม่",
       userId: session.user.id,
     },
   });

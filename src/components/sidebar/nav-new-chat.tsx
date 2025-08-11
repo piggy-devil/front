@@ -22,7 +22,7 @@ export const NavNewChat = () => {
           <SquarePenIcon className="mr-2 size-4" />
         </div>
         <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-medium">New Chat</span>
+          <span className="truncate font-medium">เริ่มแชทใหม่</span>
         </div>
       </SidebarMenuButton>
     </SidebarGroup>

@@ -87,6 +87,7 @@ export default function PromptChatIdPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               user_id: user?.id,
+              chat_session_id: chatId as string,
               prompt: inputValue,
               model,
               stream: true,
@@ -222,6 +223,7 @@ export default function PromptChatIdPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               user_id: user.id,
+              chat_session_id: chatId as string,
               prompt,
               model,
               stream: true,
@@ -338,7 +340,7 @@ export default function PromptChatIdPage() {
               ref={textareaRef}
               disabled={pending}
               className="flex-1 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none py-4 px-2 h-auto text-base resize-none"
-              placeholder="Type your message..."
+              placeholder="เริ่มคำถามของคุณ..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {

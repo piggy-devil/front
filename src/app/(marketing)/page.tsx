@@ -6,7 +6,7 @@ import {
   Layers,
   Workflow,
   Brain,
-  ChevronRight,
+  // ChevronRight,
   Upload,
   Code,
   Database,
@@ -67,13 +67,13 @@ export default function MarketingPage() {
           <div className="flex items-center gap-2">
             <Authorized>
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/docs">Documentation</Link>
+                {/* <Link href="/docs">Documentation</Link> */}
               </Button>
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/settings">Settings</Link>
+                {/* <Link href="/settings">Settings</Link> */}
               </Button>
               <Button size="sm" asChild>
-                <Link href="/prompt-chat">Prompt Chat</Link>
+                {/* <Link href="/prompt-chat">Prompt Chat</Link> */}
               </Button>
               <UserButton />
             </Authorized>
@@ -103,18 +103,19 @@ export default function MarketingPage() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-10">
-              อัปโหลดเอกสาร แก้คำผิดในข้อความ แบ่งส่วนของข้อมูล
+              อัปโหลดเอกสาร ปรับแก้คำในข้อความ แบ่งส่วนของข้อมูล
               <br />
-              เพื่อสร้างแชทบอทให้คำตอบที่แม่นยำ
-              ด้วยความเข้าใจบริบทจากข้อมูลของคุณ
+              {/* เพื่อสร้างแชทบอทให้คำตอบที่แม่นยำ */}
+              สามารถตอบคำถามได้แม่นยำ ด้วยความเข้าใจบริบทข้อมูลของคุณ
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Authorized>
                 <Button size="lg" asChild>
-                  <Link href="/rag/manage">
+                  {/* <Link href="/rag/manage">
                     <Upload className="mr-2 h-5 w-5" />
                     Upload Documents
-                  </Link>
+                  </Link> */}
+                  <Link href="/prompt-chat">Prompt Chat</Link>
                 </Button>
               </Authorized>
               <Unauthorized>
@@ -145,12 +146,12 @@ export default function MarketingPage() {
                   <p className="text-muted-foreground mb-6">
                     {feature.description}
                   </p>
-                  <Button variant="outline" size="sm" asChild>
+                  {/* <Button variant="outline" size="sm" asChild>
                     <Link href={feature.link}>
                       {feature.linkText}
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Link>
-                  </Button>
+                  </Button> */}
                 </div>
               ))}
             </div>
@@ -220,9 +221,9 @@ export default function MarketingPage() {
                   </div>
                 </div>
 
-                <Button className="mt-8" asChild>
+                {/* <Button className="mt-8" asChild>
                   <Link href="/rag/manage">Get Started</Link>
-                </Button>
+                </Button> */}
               </div>
 
               <div className="lg:w-1/2 border rounded-lg overflow-hidden">
@@ -273,7 +274,7 @@ export default function MarketingPage() {
             <div className="flex items-center gap-2">
               <Logo>MWA Chatbot Platform</Logo>
             </div>
-            <div>
+            {/* <div>
               <nav className="flex gap-4 items-center text-sm text-muted-foreground">
                 <Link
                   href="/rag/manage"
@@ -300,7 +301,7 @@ export default function MarketingPage() {
                   Settings
                 </Link>
               </nav>
-            </div>
+            </div> */}
           </div>
         </div>
       </footer>

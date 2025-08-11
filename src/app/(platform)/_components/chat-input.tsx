@@ -80,7 +80,7 @@ export const ChatInput = ({ selectedModel = "gemma3:4b" }: ChatInputProps) => {
         <Textarea
           disabled={pending}
           className="flex-1 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none py-4 px-2 h-auto text-base resize-none"
-          placeholder="Type your message..."
+          placeholder="เริ่มคำถามของคุณ..."
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={(e) => {
