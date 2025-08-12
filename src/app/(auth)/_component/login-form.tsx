@@ -38,7 +38,7 @@ export const LoginForm = () => {
 
   useEffect(() => {
     if (session?.user?.id) {
-      router.push("/profile");
+      router.push("/prompt-chat");
     }
   }, [session?.user?.id, router]);
 
@@ -60,7 +60,7 @@ export const LoginForm = () => {
         toast.error(error);
       } else {
         toast.success("Login successful. Good to have you back.");
-        router.push("/profile");
+        router.push("/prompt-chat");
       }
     });
   };
@@ -119,7 +119,11 @@ export const LoginForm = () => {
         />
 
         {/* Submit Button */}
-        <Button type="submit" className="w-full" disabled={isPending}>
+        <Button
+          type="submit"
+          className="w-full hover:cursor-pointer"
+          disabled={isPending}
+        >
           Login
         </Button>
 
@@ -132,7 +136,7 @@ export const LoginForm = () => {
 
         <div className="flex flex-col space-y-2">
           <SignInOauthButton provider="google" />
-          <SignInOauthButton provider="github" />
+          {/* <SignInOauthButton provider="github" /> */}
         </div>
       </form>
     </Form>

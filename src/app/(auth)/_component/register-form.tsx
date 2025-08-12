@@ -136,7 +136,11 @@ export const RegisterForm = () => {
           )}
         />
         {/* Submit Button */}
-        <Button type="submit" className="w-full" disabled={isPending}>
+        <Button
+          type="submit"
+          className="w-full hover:cursor-pointer"
+          disabled={isPending}
+        >
           Register
         </Button>
 
@@ -149,7 +153,7 @@ export const RegisterForm = () => {
 
         <div className="flex flex-col space-y-2">
           <SignInOauthButton provider="google" />
-          <SignInOauthButton provider="github" />
+          {/* <SignInOauthButton provider="github" /> */}
         </div>
       </form>
     </Form>

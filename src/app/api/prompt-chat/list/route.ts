@@ -15,7 +15,7 @@ export async function GET() {
   if (!userId) {
     // return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     return NextResponse.redirect(
-      new URL("/auth/login", process.env.NEXT_PUBLIC_API_URL)
+      new URL("/auth/login", process.env.NEXT_PUBLIC_FRONTEND_API_URL)
     );
   }
 

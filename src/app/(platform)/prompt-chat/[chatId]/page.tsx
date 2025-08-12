@@ -81,7 +81,7 @@ export default function PromptChatIdPage() {
         const startTime = performance.now();
 
         const res = await fetch(
-          "http://localhost:8000/api/llm/search-rag/chat",
+          `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/llm/search-rag/chat`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -217,7 +217,7 @@ export default function PromptChatIdPage() {
         const startTime = performance.now();
 
         const res = await fetch(
-          "http://localhost:8000/api/llm/search-rag/chat",
+          `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/llm/search-rag/chat`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -358,7 +358,7 @@ export default function PromptChatIdPage() {
                   <SelectValue placeholder="Select a model" />
                 </SelectTrigger>
                 <SelectContent align="end">
-                  <SelectItem value="llama3.2:latest">llama3.2</SelectItem>
+                  <SelectItem value="llama3.2">llama3.2</SelectItem>
                   <SelectItem value="gemma3:4b">gemma3:4b</SelectItem>
                   <SelectItem value="deepseek-r1:1:5b">
                     deepseek-r1:1:5b

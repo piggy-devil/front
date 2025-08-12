@@ -96,7 +96,7 @@ export const ChatInput = ({ selectedModel = "gemma3:4b" }: ChatInputProps) => {
               <SelectValue placeholder="Select a model" />
             </SelectTrigger>
             <SelectContent align="end">
-              <SelectItem value="llama3.2:latest">llama3.2</SelectItem>
+              <SelectItem value="llama3.2">llama3.2</SelectItem>
               <SelectItem value="gemma3:4b">gemma3:4b</SelectItem>
               <SelectItem value="deepseek-r1:1:5b">deepseek-r1:1:5b</SelectItem>
             </SelectContent>

@@ -8,7 +8,7 @@ import {
 } from "better-auth/client/plugins";
 
 const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: process.env.NEXT_PUBLIC_FRONTEND_API_URL,
   plugins: [
     inferAdditionalFields<typeof auth>(),
     adminClient({ ac, roles }),

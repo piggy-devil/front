@@ -31,7 +31,11 @@ export const SignInOauthButton = ({
   const providerName = provider === "google" ? "Google" : "GitHub";
 
   return (
-    <Button onClick={handleClick} disabled={isPending}>
+    <Button
+      onClick={handleClick}
+      disabled={isPending}
+      className="hover:cursor-pointer"
+    >
       Sign {action} with {providerName}
     </Button>
   );

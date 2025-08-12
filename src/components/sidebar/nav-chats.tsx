@@ -39,7 +39,7 @@ export function NavChats() {
       method: "DELETE",
     });
 
-    await fetch("http://localhost:8000/api/chat/delete", {
+    await fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/chat/delete`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
