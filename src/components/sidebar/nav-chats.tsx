@@ -55,10 +55,10 @@ export function NavChats() {
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>
-        {chats.length > 1 && chats.length == 1 ? "Chat" : "Chats"}
+        {chats.length > 0 && chats.length == 1 ? "Chat" : "Chats"}
       </SidebarGroupLabel>
       <SidebarMenu>
-        {chats.length > 1 &&
+        {chats.length > 0 &&
           chats.map((chat: any) => (
             <SidebarMenuItem key={chat.id}>
               <SidebarMenuButton asChild>
