@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import {
@@ -56,47 +55,48 @@ export function NavChats() {
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>
-        {chats.length > 1 ? "Chats" : "Chat"}
+        {chats.length > 1 && chats.length == 1 ? "Chat" : "Chats"}
       </SidebarGroupLabel>
       <SidebarMenu>
-        {chats.map((chat: any) => (
-          <SidebarMenuItem key={chat.id}>
-            <SidebarMenuButton asChild>
-              <Link href={`/prompt-chat/${chat.id}`}>
-                <span className="truncate max-w-[160px]">
-                  {chat.title || "Untitled Chat"}
-                </span>
-              </Link>
-            </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                asChild
-                className="hover:cursor-pointer focus-visible:outline-none focus-visible:ring-0 ring-0"
-              >
-                <SidebarMenuAction showOnHover>
-                  <MoreHorizontal />
-                  <span className="sr-only">More</span>
-                </SidebarMenuAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-32 rounded-lg"
-                side={isMobile ? "bottom" : "right"}
-                align={isMobile ? "end" : "start"}
-              >
-                <DropdownMenuItem
-                  className="flex items-center justify-center gap-2 cursor-pointer data-[highlighted]:bg-red-500/10"
-                  onClick={() => handleChatDelete(chat.userId, chat.id)}
+        {chats.length > 1 &&
+          chats.map((chat: any) => (
+            <SidebarMenuItem key={chat.id}>
+              <SidebarMenuButton asChild>
+                <Link href={`/prompt-chat/${chat.id}`}>
+                  <span className="truncate max-w-[160px]">
+                    {chat.title || "Untitled Chat"}
+                  </span>
+                </Link>
+              </SidebarMenuButton>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  asChild
+                  className="hover:cursor-pointer focus-visible:outline-none focus-visible:ring-0 ring-0"
                 >
-                  <Trash2
-                    className="w-4 h-4 text-muted-foreground"
-                    color="#fb2c36"
-                  />
-                  <span className="text-red-500">Delete</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        ))}
+                  <SidebarMenuAction showOnHover>
+                    <MoreHorizontal />
+                    <span className="sr-only">More</span>
+                  </SidebarMenuAction>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-32 rounded-lg"
+                  side={isMobile ? "bottom" : "right"}
+                  align={isMobile ? "end" : "start"}
+                >
+                  <DropdownMenuItem
+                    className="flex items-center justify-center gap-2 cursor-pointer data-[highlighted]:bg-red-500/10"
+                    onClick={() => handleChatDelete(chat.userId, chat.id)}
+                  >
+                    <Trash2
+                      className="w-4 h-4 text-muted-foreground"
+                      color="#fb2c36"
+                    />
+                    <span className="text-red-500">Delete</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          ))}
       </SidebarMenu>
     </SidebarGroup>
   );

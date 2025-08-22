@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
 
-const protectedRoutes = ["/profile", "/dashboard"];
+const protectedRoutes = ["/profile", "/dashboard", "/prompt-chat"];
 
 export async function middleware(req: NextRequest) {
   const { nextUrl } = req;
-  const sessionCookie = getSessionCookie(req);
 
   const res = NextResponse.next();
 
-  const isLoggedIn = !!sessionCookie;
+  const session = req.cookies.get("better-auth.session_data")?.value;
+  const sessionToken = req.cookies.get("better-auth.session_token")?.value;
+
+  const isLoggedIn = !!(session && sessionToken);
+
   const isOnProtectedRoute = protectedRoutes.includes(nextUrl.pathname);
   const isOnAuthRoute = nextUrl.pathname.startsWith("/auth");
 
